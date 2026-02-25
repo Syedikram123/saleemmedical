@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a7cff">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saleem Medical Udgir</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body{
+  background:#f2f5f9;
+  padding-bottom:160px;
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#0a7cff,#0052cc);
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+
+header h1{
+  font-size:26px;
+  letter-spacing:0.5px;
+}
+
+header p{
+  font-size:14px;
+  opacity:0.9;
+}
+
+/* CONTROLS */
+.controls{
+  padding:15px;
+  background:white;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+.controls input{
+  padding:10px;
+  width:260px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+
+.controls button{
+  padding:10px 16px;
+  border:none;
+  border-radius:20px;
+  background:#e8f0ff;
+  color:#0052cc;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.controls button.active{
+  background:#0052cc;
+  color:white;
+}
+
+/* PRODUCTS */
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  padding:20px;
+}
+
+.product{
+  background:white;
+  border-radius:12px;
+  box-shadow:0 6px 15px rgba(0,0,0,0.08);
+  overflow:hidden;
+  transition:transform 0.2s;
+}
+
+.product:hover{
+  transform:translateY(-4px);
+}
+
+.product img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+}
+
+.product-content{
+  padding:12px;
+}
+
+.product h3{
+  font-size:16px;
+  margin-bottom:4px;
+}
+
+.product p{
+  font-size:13px;
+  color:#555;
+}
+
+.price{
+  margin-top:6px;
+  color:#d10000;
+  font-weight:bold;
+  font-size:15px;
+}
+
+.product button{
+  margin-top:10px;
+  width:100%;
+  padding:9px;
+  background:#0a7cff;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+/* CART */
+.cart{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  border-top:3px solid #0a7cff;
+  padding:12px;
+  box-shadow:0 -4px 10px rgba(0,0,0,0.1);
+}
+
+.cart h3{
+  margin-bottom:6px;
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:14px;
+  margin-bottom:5px;
+}
+
+.cart-item button{
+  padding:2px 7px;
+  margin-left:3px;
+}
+
+.checkout{
+  width:100%;
+  padding:12px;
+  background:#25D366;
+  color:black;
+  border:none;
+  margin-top:10px;
+  font-size:16px;
+  border-radius:6px;
+}
+
+/* FOOTER */
+footer{
+  background:#0b1b2b;
+  color:#cfd8e3;
+  padding:25px;
+  margin-top:40px;
+}
+
+.footer-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+
+footer h4{
+  color:white;
+  margin-bottom:8px;
+}
+
+footer a{
+  color:#5da9ff;
+  text-decoration:none;
+  display:block;
+  margin:4px 0;
+  font-size:14px;
+}
+
+.footer-bottom{
+  margin-top:15px;
+  text-align:center;
+  font-size:13px;
+  opacity:0.8;
+}
+</style>
+</head>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+<body>
+
+<header>
+<h1>Saleem Medical Udgir</h1>
+<p>Trusted medicines • Easy WhatsApp ordering</p>
+</header>
+
+<div class="controls">
+<input type="text" id="search" placeholder="Search medicine...">
+<button onclick="filterCategory('all')" class="active">All</button>
+<button onclick="filterCategory('tablet')">Tablets</button>
+<button onclick="filterCategory('syrup')">Syrups</button>
+<button onclick="filterCategory('vitamin')">Vitamins</button>
+<button onclick="filterCategory('device')">Devices</button>
+</div>
+
+<section class="products" id="productList"></section>
+
+<div class="cart">
+<div id="cartItems"></div>
+<h4>🛒 Cart - Total: ₹<span id="total">0</span></h4>
+<button class="checkout" onclick="checkout()">Confirm Order on WhatsApp</button>
+</div>
+
+<footer>
+<div class="footer-grid">
+  <div>
+    <h4>Saleem Medical Udgir</h4>
+    <p style="font-size:14px;">Address: Jagirdar Complex Qasim Uloom Madarsa <br>Near Kaman Jalkote Road Udgir</p>
+  </div>
+
+  <div>
+    <h4>Contact</h4>
+    <a href="tel:+919028294902">📞 +91 90282 94902</a>
+    <a href="https://wa.me/919028294902" target="_blank">💬 WhatsApp</a>
+  </div>
+
+  <div>
+    <h4>Social</h4>
+    <a href="https://instagram.com/" target="_blank">📷 Instagram</a>
+  </div>
+</div>
+
+<div class="footer-bottom">
+© 2026 Saleem Medical Udgir • Saleemmedical.in️
+</div>
+</footer>
+
+<script>
+
+const medicines = [
+  {id:1,name:"Paracetamol-500MG",desc:"Fever & pain relief (Pack of 15)",price:30,cat:"tablet",img:"images/paracetamol-500mg.jpg"},
+  {id:2,name:"Dolo-650MG",desc:"Body Pain (Pack of 15)",price:50,cat:"tablet",img:"images/Dolo-650mg.jpeg"},
+  {id:3,name:"Cough Syrup",desc:"Relief from cough",price:85,cat:"syrup",img:"images/cough-syrup.jpg"},
+  {id:4,name:"Vitamin C",desc:"Immunity booster",price:60,cat:"vitamin",img:"images/vitamin-c.jpg"},
+  {id:5,name:"BP Monitor",desc:"Digital BP machine",price:999,cat:"device",img:"images/bp-monitor.jpg"},
+  {id:6,name:"Multivitamin Syrup",desc:"For weakness",price:95,cat:"syrup",img:"images/multivitamin-syrup.jpg"}
+];
+
+let cart = {};
+let currentCategory="all";
+
+const productList=document.getElementById("productList");
+const cartItems=document.getElementById("cartItems");
+
+function renderProducts(){
+  const search=document.getElementById("search").value.toLowerCase();
+  productList.innerHTML="";
+
+  medicines.forEach(m=>{
+    if((currentCategory==="all"||m.cat===currentCategory) &&
+      (m.name.toLowerCase().includes(search)||m.desc.toLowerCase().includes(search))){
+      productList.innerHTML+=`
+      <div class="product">
+        <img src="${m.img}" alt="${m.name}">
+        <div class="product-content">
+          <h3>${m.name}</h3>
+          <p>${m.desc}</p>
+          <div class="price">₹${m.price}</div>
+          <button onclick="addToCart(${m.id})">Add to Cart</button>
+        </div>
+      </div>`;
+    }
+  });
+}
+renderProducts();
+
+function filterCategory(cat){
+  currentCategory=cat;
+  document.querySelectorAll(".controls button").forEach(b=>b.classList.remove("active"));
+  event.target.classList.add("active");
+  renderProducts();
+}
+
+document.getElementById("search").addEventListener("input",renderProducts);
+
+function addToCart(id){
+  const med=medicines.find(m=>m.id===id);
+  cart[id]?cart[id].qty++:(cart[id]={...med,qty:1});
+  renderCart();
+}
+
+function renderCart(){
+  cartItems.innerHTML="";
+  let total=0;
+  Object.values(cart).forEach(i=>{
+    total+=i.price*i.qty;
+    cartItems.innerHTML+=`
+    <div class="cart-item">
+      <span>${i.name} x ${i.qty}</span>
+      <div>
+        <button onclick="changeQty(${i.id},-1)">-</button>
+        <button onclick="changeQty(${i.id},1)">+</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById("total").innerText=total;
+}
+
+function changeQty(id,val){
+  cart[id].qty+=val;
+  if(cart[id].qty<=0) delete cart[id];
+  renderCart();
+}
+
+function checkout(){
+  if(Object.keys(cart).length===0){alert("Cart is empty");return;}
+  const name=prompt("Enter your name");
+  const address=prompt("Enter delivery address");
+  if(!name||!address)return;
+
+  let msg=`Medical Order:%0AName: ${name}%0AAddress: ${address}%0A%0A`;
+  let total=0;
+  Object.values(cart).forEach(i=>{
+    msg+=`${i.name} x ${i.qty} = ₹${i.price*i.qty}%0A`;
+    total+=i.price*i.qty;
+  });
+  msg+=`%0ATotal = ₹${total}`;
+  window.open(`https://wa.me/919028294902?text=${msg}`,"_blank");
+}
+</script>
+
+</body>
+</html>
